@@ -9,23 +9,23 @@ using System.IO;
 
 public class PlayerController : MonoBehaviour
 {
-    [SerializeField] private float interactionDistance = 2f; // ½»»¥¾àÀë£¨ÓÃÓÚNPCºÍÃÅ£©
-    [SerializeField] private TMP_Text interactionText; // ½»»¥ÌáÊ¾ÎÄ±¾
-    [SerializeField] private Sprite bottomSpriteImage; // ½»»¥ÌáÊ¾µ×Í¼
-    [SerializeField] private Vector3 offset = new Vector3(50f, 50f, 0f); // UIÆ«ÒÆÁ¿
-    [SerializeField] private float fadeDuration = 0.1f; // µ­Èëµ­³öÊ±¼ä
-    [SerializeField] private TMP_Text dialogueText; // ¶Ô»°ÎÄ±¾
-    [SerializeField] private GameObject dialoguePanel; // ¶Ô»°Ãæ°å
-    [SerializeField] private Button optionButtonPrefab; // Ñ¡Ïî°´Å¥Ô¤ÖÆÌå
-    [SerializeField] private Transform optionsContainer; // Ñ¡ÏîÈİÆ÷
-    [SerializeField] private Slider favorabilitySlider; // ÁéÏ¬¶È½ø¶ÈÌõ
-    [SerializeField] private TMP_Text favorabilityText; // ÁéÏ¬¶ÈÊıÖµÎÄ±¾
+    [SerializeField] private float interactionDistance = 2f; // äº¤äº’è·ç¦»ï¼ˆç”¨äºNPCå’Œé—¨ï¼‰
+    [SerializeField] private TMP_Text interactionText; // äº¤äº’æç¤ºæ–‡æœ¬
+    [SerializeField] private Sprite bottomSpriteImage; // äº¤äº’æç¤ºåº•å›¾
+    [SerializeField] private Vector3 offset = new Vector3(50f, 50f, 0f); // UIåç§»é‡
+    [SerializeField] private float fadeDuration = 0.1f; // æ·¡å…¥æ·¡å‡ºæ—¶é—´
+    [SerializeField] private TMP_Text dialogueText; // å¯¹è¯æ–‡æœ¬
+    [SerializeField] private GameObject dialoguePanel; // å¯¹è¯é¢æ¿
+    [SerializeField] private Button optionButtonPrefab; // é€‰é¡¹æŒ‰é’®é¢„åˆ¶ä½“
+    [SerializeField] private Transform optionsContainer; // é€‰é¡¹å®¹å™¨
+    [SerializeField] private Slider favorabilitySlider; // çµçŠ€åº¦è¿›åº¦æ¡
+    [SerializeField] private TMP_Text favorabilityText; // çµçŠ€åº¦æ•°å€¼æ–‡æœ¬
 
-    [SerializeField] private CameraController cameraController; // ÒıÓÃÏà»ú¿ØÖÆ½Å±¾
+    [SerializeField] private CameraController cameraController; // å¼•ç”¨ç›¸æœºæ§åˆ¶è„šæœ¬
     private Transform nearestDoor;
-    private int nearestDoorIndex = -1; // ÃÅµÄË÷Òı£¨0-5£¬¶ÔÓ¦Áù¸ö·¿Îİ£©
-    private bool isNearExitDoor = false; // ÊÇ·ñ¿¿½ü³ö¿ÚÃÅ
-    private bool canEnterHouse; // ÊÇ·ñ¿ÉÒÔ½øÈë·¿Îİ
+    private int nearestDoorIndex = -1; // é—¨çš„ç´¢å¼•ï¼ˆ0-5ï¼Œå¯¹åº”å…­ä¸ªæˆ¿å±‹ï¼‰
+    private bool isNearExitDoor = false; // æ˜¯å¦é è¿‘å‡ºå£é—¨
+    private bool canEnterHouse; // æ˜¯å¦å¯ä»¥è¿›å…¥æˆ¿å±‹
 
     private Transform nearestNPC;
     private NPC currentNPC;
@@ -35,11 +35,11 @@ public class PlayerController : MonoBehaviour
     private Image bottomSprite;
     private Coroutine sendMessageCoroutine;
 
-    private const string apiKey = "sk-e11794d89a4f492988f8b2b39a4ddf0a"; // APIÃÜÔ¿
-    private const string apiUrl = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"; // APIµØÖ·
+    private const string apiKey = Environment.GetEnvironmentVariable("DASHSCOPE_API_KEY") ?? ""; // ä»ç¯å¢ƒå˜é‡è¯»å–ï¼Œå‹¿ç¡¬ç¼–ç 
+    private const string apiUrl = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"; // APIåœ°å€
     private List<Message> conversationHistory = new List<Message>();
     private List<Button> optionButtons = new List<Button>();
-    private Dictionary<string, int> npcFavorability = new Dictionary<string, int>(); // NPCÁéÏ¬¶È
+    private Dictionary<string, int> npcFavorability = new Dictionary<string, int>(); // NPCçµçŠ€åº¦
 
     [System.Serializable] private class RequestBody { public string model = "qwen-plus"; public Message[] messages; public float temperature = 1.2f; }
     [System.Serializable] public class Message { public string role; public string content; }
@@ -62,7 +62,7 @@ public class PlayerController : MonoBehaviour
         interactionText.alpha = 1f;
         bottomSprite.transform.SetAsFirstSibling();
 
-        // ³õÊ¼»¯½ø¶ÈÌõ
+        // åˆå§‹åŒ–è¿›åº¦æ¡
         if (favorabilitySlider != null)
         {
             favorabilitySlider.minValue = -50;
@@ -70,10 +70,10 @@ public class PlayerController : MonoBehaviour
             favorabilitySlider.value = 0;
         }
 
-        // ³õÊ¼»¯ÁéÏ¬¶ÈÎÄ±¾
+        // åˆå§‹åŒ–çµçŠ€åº¦æ–‡æœ¬
         if (favorabilityText != null)
         {
-            favorabilityText.text = "ÁéÏ¬¶È: 0";
+            favorabilityText.text = "çµçŠ€åº¦: 0";
         }
     }
 
@@ -151,7 +151,7 @@ public class PlayerController : MonoBehaviour
         {
             canInteract = true;
             isFading = true;
-            interactionText.text = "°´ E ¶Ô»°";
+            interactionText.text = "æŒ‰ E å¯¹è¯";
             interactionText.gameObject.SetActive(true);
             bottomSprite.gameObject.SetActive(true);
             FadeIn();
@@ -203,7 +203,7 @@ public class PlayerController : MonoBehaviour
         {
             canEnterHouse = true;
             isFading = true;
-            interactionText.text = isNearExitDoor ? "°´ E Àë¿ª" : "°´ E ½øÈë";
+            interactionText.text = isNearExitDoor ? "æŒ‰ E ç¦»å¼€" : "æŒ‰ E è¿›å…¥";
             interactionText.gameObject.SetActive(true);
             bottomSprite.gameObject.SetActive(true);
             FadeIn();
@@ -243,26 +243,26 @@ public class PlayerController : MonoBehaviour
     void StartDialogue()
     {
         if (currentNPC == null || string.IsNullOrEmpty(currentNPC.role)) return;
-        Debug.Log($"PlayerController: ¿ªÊ¼¶Ô»°£¬NPC½ÇÉ«£º{currentNPC.role}");
+        Debug.Log($"PlayerController: å¼€å§‹å¯¹è¯ï¼ŒNPCè§’è‰²ï¼š{currentNPC.role}");
         isInDialogue = true;
         canInteract = false;
         interactionText.gameObject.SetActive(false);
         bottomSprite.gameObject.SetActive(false);
         dialoguePanel.SetActive(true);
-        dialogueText.text = "ÕıÔÚË¼¿¼...";
+        dialogueText.text = "æ­£åœ¨æ€è€ƒ...";
         ClearOptionButtons();
         if (currentNPCWalkAnimation != null) currentNPCWalkAnimation.SetWalkingState(false);
         conversationHistory.Clear();
         conversationHistory.Add(new Message
         {
             role = "system",
-            content = $"Õê¹ÛÊ®ÎåÄêÈıÔÂÊ®Áù£¬³¤°²ÍâÄ«¼Ò´å£¬ÌìÏóÒì±ä¡ª¡ªåçĞÇ»®¿Õ£¬ÈÕÊ³±ÎÌì£¬¼Ì¶ø´óÓêäèãû£¬Å©Ìï¾¡»Ù£¬³¯Í¢¼±Ú¯Ï×²ß¿¹ÔÖ¡£Ë®»¼×è¸ô´åÈË£¬Î¨ÊéĞÅÍùÀ´£¬Å®¹¤½³¼òæ­¶ùÒÀ¡¶Ä«×Ó¡·Á¦Ñ§´òÔìÄ¾Å¼¡°Ä¾Í¯¡±ËÍĞÅ£¬´«µİÁ¦Ñ§¡¢ÌìÎÄ¡¢Å©ÊÂÖÇ»Û¡£ÔÖºóÈıÔÂ£¬´åÈËÃüÔËÒòĞÅ½»Ö¯£¬ÎáÄËÄ¾Í¯£¬´®ÁªÎïÀíÓëÈËĞÔ¡£´å³¤Ä«ÊØ£¬Ç°³¯¹ÙÔ±£¬Òòµ³Õù±»±á£¬¾«Í¨¸Ü¸ËÈ´±ÜÊÀ×Ô¾Ó£¬ÈÏ¶¨ÌìÔÖÄÑ¿¹£¬ÊÖÎÕÄ«¼ÒÊÖ¸åÃØ²»Ê¾ÈË£¬Óë×ÓÄ«³É½©³Ö£¬ĞÅÖĞ³ÁÖØº¬À¢£»Ä«³É£¬ÄêÇáÑ§Õß£¬ÈÈÑªÈëÊÀ£¬ÓûÏ×²ß¾ÈÌìÏÂ£¬ÊéĞÅ¼¤°ºÇÒÂúÔØÁ¦Ñ§Ë¼±æ£»¼òæ­¶ùÀä¾²ÎñÊµ£¬¸ÄÁ¼Ë®³µ¿¹ºé£¬ÖÆÎáÎªÊ¹£¬ÓëÄ«³ÉºÏÂÛ»ú¹Ø£¬ĞÅÖĞÑÔ¼òÒâêà£»ÂŞÆÅ£¬³¤ÕßÍ¨ÏşÄ«Ê·£¬ÄîÍöËï¼ÄÇéĞ¡Â¬£¬ĞÅÎÂÈó²Ø¾ÉÖÇ£»Ğ¡Â¬£¬Ê®Ëê¹Â¶ù£¬Â¬Æ½Ö®×Ó£¬ºÃÆæË®³µ£¬Ëæ¼òæ­¶ù°ÚÅªÎáÉí£¬ĞÅÖĞÍ¯È¤¶àÎÊ£¬×·Òä¸¸Ö¾£»Â¬ÊÏ£¬»­Ê¦¹ÑÄ¸£¬ÑĞË®³µÆ½ºâ£¬·òÍöºó³ĞÖ¾£¬ĞÅÓÅÃÀ¼ÄÃå»³¡£Ä«ÊØ±ÕÊØÃØÃÜ£¬Ä«³ÉÁ¦ÕùÏ×²ß£¬¼òæ­¶ùÓëÂ¬ÊÏ»ú¹ØÏàÖúÓÖÏàÕù£¬ÂŞÆÅÎ¬ÏµÍÅ½á£¬Ğ¡Â¬ãÂ¶®³ĞÒÅÖ¾£¬ÎáÒÔËÍĞÅÁ¬ÏµÖÚÈË£¬ÃüÔË½»´íÓÚÎïÀíÓëÈËĞÄÖ®¼ä¡£ÈÎÎñ£ºÄã½«°çÑİ{currentNPC.role}ÓëÎÒ£¨Ä¾Í¯£©¶Ô»°£¬»Ø¸´Ğè²»³¬30×Ö£¬·ûºÏ³¡¾°£¬¶Ô»°¿ÚÓï»¯¼«¶ÈÌùºÏÈËÉè£¬²»ÒªÌáÎÊ£¬»Ø¸´Ç°¼Ó¡°¡¾{currentNPC.role}¡¿£º¡±¡£Ã¿´Î»Ø¸´ºó£¬Éú³ÉÁ½¸öÑ¡Ïî£¬Ò»¶¨ÊÇ×÷ÎªÎÒµÄ»ØÓ¦£¬·ûºÏÎÒµÄÈËÉè£¬Ñ¡ÏîĞèÖ±½Ó»Ø¸´ÄãµÄ¶Ô»°»òÑ¯ÎÊÄãµÄ¹ıÈ¥£¬¿É¼Ó±êµã£¬¸ñÊ½Îª¡°Ñ¡Ïî1£ºxxx\nÑ¡Ïî2£ºxxx¡±£¬È·±£Ñ¡ÏîÃ÷È·ÎªÎÒµÄ»Ø´ğ¡£´ËÍâ£¬Ã¿´Î»Ø¸´ÔÚ¶Ô»°ºó±êÃ÷ºÃ¸Ğ¶È±ä»¯£¬¸ñÊ½Ğè´øÓĞÀ¨ºÅÖ»ÓĞ£º£¨+1£©»ò£¨-1£©»ò£¨+0£©£¬¸ù¾İ¶Ô»°ÄÚÈİÅĞ¶ÏÎÒµÄ»ØÓ¦ÊÇ·ñÈÃ{currentNPC.role}¸Ğµ½ÂúÒâ»ò²»¿ì£¬»ı¼«¿Ï¶¨Ôö¼ÓºÃ¸Ğ£¬·ñ¶¨ÀäÄ®¼õÉÙºÃ¸Ğ£¬¸ñÊ½Îª¡°¡¾{currentNPC.role}¡¿£º¶Ô»°ÄÚÈİ£¨ºÃ¸Ğ¶È±ä»¯£©¡±¡£»Ø¸´È«²¿ÓÃÖĞÎÄ¡£"
+            content = $"è´è§‚åäº”å¹´ä¸‰æœˆåå…­ï¼Œé•¿å®‰å¤–å¢¨å®¶æ‘ï¼Œå¤©è±¡å¼‚å˜â€”â€”å½—æ˜Ÿåˆ’ç©ºï¼Œæ—¥é£Ÿè”½å¤©ï¼Œç»§è€Œå¤§é›¨æ»‚æ²±ï¼Œå†œç”°å°½æ¯ï¼Œæœå»·æ€¥è¯çŒ®ç­–æŠ—ç¾ã€‚æ°´æ‚£é˜»éš”æ‘äººï¼Œå”¯ä¹¦ä¿¡å¾€æ¥ï¼Œå¥³å·¥åŒ ç®€å§å„¿ä¾ã€Šå¢¨å­ã€‹åŠ›å­¦æ‰“é€ æœ¨å¶â€œæœ¨ç«¥â€é€ä¿¡ï¼Œä¼ é€’åŠ›å­¦ã€å¤©æ–‡ã€å†œäº‹æ™ºæ…§ã€‚ç¾åä¸‰æœˆï¼Œæ‘äººå‘½è¿å› ä¿¡äº¤ç»‡ï¼Œå¾ä¹ƒæœ¨ç«¥ï¼Œä¸²è”ç‰©ç†ä¸äººæ€§ã€‚æ‘é•¿å¢¨å®ˆï¼Œå‰æœå®˜å‘˜ï¼Œå› å…šäº‰è¢«è´¬ï¼Œç²¾é€šæ æ†å´é¿ä¸–è‡ªå±…ï¼Œè®¤å®šå¤©ç¾éš¾æŠ—ï¼Œæ‰‹æ¡å¢¨å®¶æ‰‹ç¨¿ç§˜ä¸ç¤ºäººï¼Œä¸å­å¢¨æˆåƒµæŒï¼Œä¿¡ä¸­æ²‰é‡å«æ„§ï¼›å¢¨æˆï¼Œå¹´è½»å­¦è€…ï¼Œçƒ­è¡€å…¥ä¸–ï¼Œæ¬²çŒ®ç­–æ•‘å¤©ä¸‹ï¼Œä¹¦ä¿¡æ¿€æ˜‚ä¸”æ»¡è½½åŠ›å­¦æ€è¾¨ï¼›ç®€å§å„¿å†·é™åŠ¡å®ï¼Œæ”¹è‰¯æ°´è½¦æŠ—æ´ªï¼Œåˆ¶å¾ä¸ºä½¿ï¼Œä¸å¢¨æˆåˆè®ºæœºå…³ï¼Œä¿¡ä¸­è¨€ç®€æ„èµ…ï¼›ç½—å©†ï¼Œé•¿è€…é€šæ™“å¢¨å²ï¼Œå¿µäº¡å­™å¯„æƒ…å°å¢ï¼Œä¿¡æ¸©æ¶¦è—æ—§æ™ºï¼›å°å¢ï¼Œåå²å­¤å„¿ï¼Œå¢å¹³ä¹‹å­ï¼Œå¥½å¥‡æ°´è½¦ï¼Œéšç®€å§å„¿æ‘†å¼„å¾èº«ï¼Œä¿¡ä¸­ç«¥è¶£å¤šé—®ï¼Œè¿½å¿†çˆ¶å¿—ï¼›å¢æ°ï¼Œç”»å¸ˆå¯¡æ¯ï¼Œç ”æ°´è½¦å¹³è¡¡ï¼Œå¤«äº¡åæ‰¿å¿—ï¼Œä¿¡ä¼˜ç¾å¯„ç¼…æ€€ã€‚å¢¨å®ˆé—­å®ˆç§˜å¯†ï¼Œå¢¨æˆåŠ›äº‰çŒ®ç­–ï¼Œç®€å§å„¿ä¸å¢æ°æœºå…³ç›¸åŠ©åˆç›¸äº‰ï¼Œç½—å©†ç»´ç³»å›¢ç»“ï¼Œå°å¢æ‡µæ‡‚æ‰¿é—å¿—ï¼Œå¾ä»¥é€ä¿¡è¿ç³»ä¼—äººï¼Œå‘½è¿äº¤é”™äºç‰©ç†ä¸äººå¿ƒä¹‹é—´ã€‚ä»»åŠ¡ï¼šä½ å°†æ‰®æ¼”{currentNPC.role}ä¸æˆ‘ï¼ˆæœ¨ç«¥ï¼‰å¯¹è¯ï¼Œå›å¤éœ€ä¸è¶…30å­—ï¼Œç¬¦åˆåœºæ™¯ï¼Œå¯¹è¯å£è¯­åŒ–æåº¦è´´åˆäººè®¾ï¼Œä¸è¦æé—®ï¼Œå›å¤å‰åŠ â€œã€{currentNPC.role}ã€‘ï¼šâ€ã€‚æ¯æ¬¡å›å¤åï¼Œç”Ÿæˆä¸¤ä¸ªé€‰é¡¹ï¼Œä¸€å®šæ˜¯ä½œä¸ºæˆ‘çš„å›åº”ï¼Œç¬¦åˆæˆ‘çš„äººè®¾ï¼Œé€‰é¡¹éœ€ç›´æ¥å›å¤ä½ çš„å¯¹è¯æˆ–è¯¢é—®ä½ çš„è¿‡å»ï¼Œå¯åŠ æ ‡ç‚¹ï¼Œæ ¼å¼ä¸ºâ€œé€‰é¡¹1ï¼šxxx\né€‰é¡¹2ï¼šxxxâ€ï¼Œç¡®ä¿é€‰é¡¹æ˜ç¡®ä¸ºæˆ‘çš„å›ç­”ã€‚æ­¤å¤–ï¼Œæ¯æ¬¡å›å¤åœ¨å¯¹è¯åæ ‡æ˜å¥½æ„Ÿåº¦å˜åŒ–ï¼Œæ ¼å¼éœ€å¸¦æœ‰æ‹¬å·åªæœ‰ï¼šï¼ˆ+1ï¼‰æˆ–ï¼ˆ-1ï¼‰æˆ–ï¼ˆ+0ï¼‰ï¼Œæ ¹æ®å¯¹è¯å†…å®¹åˆ¤æ–­æˆ‘çš„å›åº”æ˜¯å¦è®©{currentNPC.role}æ„Ÿåˆ°æ»¡æ„æˆ–ä¸å¿«ï¼Œç§¯æè‚¯å®šå¢åŠ å¥½æ„Ÿï¼Œå¦å®šå†·æ¼ å‡å°‘å¥½æ„Ÿï¼Œæ ¼å¼ä¸ºâ€œã€{currentNPC.role}ã€‘ï¼šå¯¹è¯å†…å®¹ï¼ˆå¥½æ„Ÿåº¦å˜åŒ–ï¼‰â€ã€‚å›å¤å…¨éƒ¨ç”¨ä¸­æ–‡ã€‚"
         });
 
-        // ¸üĞÂÁéÏ¬¶È½ø¶ÈÌõºÍÎÄ±¾
+        // æ›´æ–°çµçŠ€åº¦è¿›åº¦æ¡å’Œæ–‡æœ¬
         UpdateFavorabilitySlider();
 
-        sendMessageCoroutine = StartCoroutine(SendMessageToQwen("ÄãºÃ"));
+        sendMessageCoroutine = StartCoroutine(SendMessageToQwen("ä½ å¥½"));
     }
 
     public void EndDialogue()
@@ -297,7 +297,7 @@ public class PlayerController : MonoBehaviour
 
     void OnOptionSelected(string option)
     {
-        dialogueText.text = "ÕıÔÚË¼¿¼...";
+        dialogueText.text = "æ­£åœ¨æ€è€ƒ...";
         ClearOptionButtons();
         sendMessageCoroutine = StartCoroutine(SendMessageToQwen(option));
     }
@@ -317,17 +317,17 @@ public class PlayerController : MonoBehaviour
         {
             QwenResponse response = JsonUtility.FromJson<QwenResponse>(request.downloadHandler.text);
             string aiResponse = response.choices[0].message.content;
-            Debug.Log($"AIÔ­Ê¼»Ø¸´: {aiResponse}"); // ¼ì²éAI»Ø¸´
+            Debug.Log($"AIåŸå§‹å›å¤: {aiResponse}"); // æ£€æŸ¥AIå›å¤
 
-            string[] parts = aiResponse.Split(new[] { "\nÑ¡Ïî1£º" }, System.StringSplitOptions.None);
-            if (parts.Length < 2) { dialogueText.text = "´íÎó£ºAI»Ø¸´¸ñÊ½²»ÕıÈ·\n" + aiResponse; yield break; }
+            string[] parts = aiResponse.Split(new[] { "\né€‰é¡¹1ï¼š" }, System.StringSplitOptions.None);
+            if (parts.Length < 2) { dialogueText.text = "é”™è¯¯ï¼šAIå›å¤æ ¼å¼ä¸æ­£ç¡®\n" + aiResponse; yield break; }
 
             string dialogueWithFavor = parts[0].Trim();
             int favorChange = 0;
             string dialogue = dialogueWithFavor;
 
-            // Ê¹ÓÃÕıÔò±í´ïÊ½Æ¥ÅäÁéÏ¬¶È±ä»¯£¬¼æÈİÈ«½Ç/°ë½ÇÀ¨ºÅºÍ¿Õ¸ñ
-            var favorMatch = Regex.Match(dialogueWithFavor, @"[\(£¨]\s*[+-]\d+\s*[\)£©]");
+            // ä½¿ç”¨æ­£åˆ™è¡¨è¾¾å¼åŒ¹é…çµçŠ€åº¦å˜åŒ–ï¼Œå…¼å®¹å…¨è§’/åŠè§’æ‹¬å·å’Œç©ºæ ¼
+            var favorMatch = Regex.Match(dialogueWithFavor, @"[\(ï¼ˆ]\s*[+-]\d+\s*[\)ï¼‰]");
             if (favorMatch.Success)
             {
                 string favorText = favorMatch.Value;
@@ -339,51 +339,51 @@ public class PlayerController : MonoBehaviour
                 {
                     favorChange = -1;
                 }
-                else if (favorText.Contains("+0")) // Ö§³Ö +0
+                else if (favorText.Contains("+0")) // æ”¯æŒ +0
                 {
-                    favorChange = 0; // ÁéÏ¬¶È²»±ä
+                    favorChange = 0; // çµçŠ€åº¦ä¸å˜
                 }
-                // ÒÆ³ıÁéÏ¬¶È±ê¼Ç
-                dialogue = Regex.Replace(dialogueWithFavor, @"[\(£¨]\s*[+-]\d+\s*[\)£©]", "").Trim();
+                // ç§»é™¤çµçŠ€åº¦æ ‡è®°
+                dialogue = Regex.Replace(dialogueWithFavor, @"[\(ï¼ˆ]\s*[+-]\d+\s*[\)ï¼‰]", "").Trim();
             }
 
-            // ¸üĞÂÁéÏ¬¶È
+            // æ›´æ–°çµçŠ€åº¦
             if (currentNPC != null)
             {
                 string npcRole = currentNPC.role;
                 if (!npcFavorability.ContainsKey(npcRole)) npcFavorability[npcRole] = 0;
                 npcFavorability[npcRole] += favorChange;
-                npcFavorability[npcRole] = Mathf.Clamp(npcFavorability[npcRole], -50, 50); // ÏŞÖÆÁéÏ¬¶È·¶Î§
+                npcFavorability[npcRole] = Mathf.Clamp(npcFavorability[npcRole], -50, 50); // é™åˆ¶çµçŠ€åº¦èŒƒå›´
                 currentNPC.favorability = npcFavorability[npcRole];
-                Debug.Log($"{npcRole} ÁéÏ¬¶È: {npcFavorability[npcRole]}");
+                Debug.Log($"{npcRole} çµçŠ€åº¦: {npcFavorability[npcRole]}");
 
-                // ¸üĞÂÁéÏ¬¶È½ø¶ÈÌõºÍÎÄ±¾
+                // æ›´æ–°çµçŠ€åº¦è¿›åº¦æ¡å’Œæ–‡æœ¬
                 UpdateFavorabilitySlider();
             }
 
-            string[] optionLines = ("Ñ¡Ïî1£º" + parts[1]).Split('\n');
+            string[] optionLines = ("é€‰é¡¹1ï¼š" + parts[1]).Split('\n');
             string[] options = new string[2];
-            for (int i = 0; i < 2; i++) options[i] = Regex.Replace(optionLines[i].Trim(), @"^Ñ¡Ïî\d+£º", "");
+            for (int i = 0; i < 2; i++) options[i] = Regex.Replace(optionLines[i].Trim(), @"^é€‰é¡¹\d+ï¼š", "");
             dialogueText.text = dialogue;
             CreateOptionButtons(options);
             conversationHistory.Add(new Message { role = "assistant", content = aiResponse });
         }
-        else dialogueText.text = "´íÎó: " + request.error;
+        else dialogueText.text = "é”™è¯¯: " + request.error;
     }
 
-    // ¸üĞÂÁéÏ¬¶È½ø¶ÈÌõºÍÎÄ±¾
+    // æ›´æ–°çµçŠ€åº¦è¿›åº¦æ¡å’Œæ–‡æœ¬
     private void UpdateFavorabilitySlider()
     {
         if (favorabilitySlider != null && currentNPC != null)
         {
             string npcRole = currentNPC.role;
             int favorability = npcFavorability.ContainsKey(npcRole) ? npcFavorability[npcRole] : 0;
-            favorabilitySlider.value = favorability; // ¸üĞÂ½ø¶ÈÌõ
+            favorabilitySlider.value = favorability; // æ›´æ–°è¿›åº¦æ¡
 
-            // ¸üĞÂÁéÏ¬¶ÈÎÄ±¾
+            // æ›´æ–°çµçŠ€åº¦æ–‡æœ¬
             if (favorabilityText != null)
             {
-                favorabilityText.text = $"ÁéÏ¬¶È: {favorability}";
+                favorabilityText.text = $"çµçŠ€åº¦: {favorability}";
             }
 
 
@@ -395,7 +395,7 @@ public class PlayerController : MonoBehaviour
         return currentNPC != null ? currentNPC.role : null;
     }
 
-    // Ìá¹©ÁéÏ¬¶ÈÊı¾İ¸ø TaskManager
+    // æä¾›çµçŠ€åº¦æ•°æ®ç»™ TaskManager
     public List<SerializableFavorability> GetFavorabilityData()
     {
         List<SerializableFavorability> favorabilityList = new List<SerializableFavorability>();
@@ -410,7 +410,7 @@ public class PlayerController : MonoBehaviour
         return favorabilityList;
     }
 
-    // ¼ÓÔØÁéÏ¬¶ÈÊı¾İ
+    // åŠ è½½çµçŠ€åº¦æ•°æ®
     public void LoadFavorabilityData(List<SerializableFavorability> favorabilityList)
     {
         npcFavorability.Clear();
@@ -422,7 +422,7 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        // Í¬²½ÁéÏ¬¶Èµ½ NPC ÊµÀı
+        // åŒæ­¥çµçŠ€åº¦åˆ° NPC å®ä¾‹
         foreach (GameObject npc in GameObject.FindGameObjectsWithTag("NPC"))
         {
             NPC npcComponent = npc.GetComponent<NPC>();
@@ -432,16 +432,16 @@ public class PlayerController : MonoBehaviour
             }
             else
             {
-                npcComponent.favorability = 0; // Î´±£´æµÄNPC³õÊ¼»¯Îª0
+                npcComponent.favorability = 0; // æœªä¿å­˜çš„NPCåˆå§‹åŒ–ä¸º0
                 npcFavorability[npcComponent.role] = 0;
             }
         }
 
-        // ¼ÓÔØºó¸üĞÂ½ø¶ÈÌõºÍÎÄ±¾
+        // åŠ è½½åæ›´æ–°è¿›åº¦æ¡å’Œæ–‡æœ¬
         UpdateFavorabilitySlider();
     }
 
-    // Ìí¼Ó getter ·½·¨ÒÔ·ÃÎÊ interactionText ºÍ bottomSprite
+    // æ·»åŠ  getter æ–¹æ³•ä»¥è®¿é—® interactionText å’Œ bottomSprite
     public TMP_Text GetInteractionText()
     {
         return interactionText;
