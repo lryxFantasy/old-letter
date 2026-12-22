@@ -11,14 +11,14 @@ public class QwenChat : MonoBehaviour
     public Text responseText;
     public Button sendButton;
 
-    private string apiKey = "sk-e11794d89a4f492988f8b2b39a4ddf0a"; // Ç§ÎÊ API Key
-    private string apiUrl = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"; // Ç§ÎÊ API URL
+    private string apiKey = Environment.GetEnvironmentVariable("DASHSCOPE_API_KEY") ?? ""; // ä»ç¯å¢ƒå˜é‡è¯»å–ï¼Œå‹¿ç¡¬ç¼–ç 
+    private string apiUrl = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"; // åƒé—® API URL
     private List<Message> conversationHistory = new List<Message>();
 
     [System.Serializable]
     private class RequestBody
     {
-        public string model = "qwen-plus-2025-01-25"; // Ç§ÎÊÄ£ĞÍ
+        public string model = "qwen-plus-2025-01-25"; // åƒé—®æ¨¡å‹
         public Message[] messages;
     }
 
@@ -43,10 +43,10 @@ public class QwenChat : MonoBehaviour
 
     void Start()
     {
-        sendButton.onClick.AddListener(() => SendMessageToQwen()); // Ê¹ÓÃ Lambda ±í´ïÊ½
-        conversationHistory.Add(new Message { role = "system", content = "ÓÎÏ·±³¾°£º2111Äê3ÔÂ16ÈÕ£¬Ò»Ã¶µ¼µ¯»÷ÖĞÌ«Ñô£¬Òı·¢Ì«ÑôºÚ×ÓÁ¬Ëø·´Ó¦£¬·øÉä·ç±©Ï¯¾íµØÇò£¬È«ÇòÍ¨ĞÅ±ÀÀ££¬»¥ÁªÍøÏûÊ§£¬ÈËÀàÊ§È¥Ñô¹â£¬Ö»ÄÜ¶ã±Ü·øÉä£¬òéËõÊÒÄÚ£¬ÓÀÔ¶²»ÄÜ³öÃÅ£¬Ö²±»·è³¤ÑÍÃ»³ÇÊĞ·ÏĞæ£¬FANLU-318 AI»úÆ÷ÈË³ÉÎªÎ¨Ò»¹µÍ¨ÇÅÁº£¬´«µİÊéĞÅÁ¬½ÓÆÆËéÊÀ½ç£¬¹ÊÊÂ·¢ÉúÔÚ¡°Ì«ÑôÕ½Õù¡±ºó30ÄêµÄĞÅ»ğ´å£¬´åÃñÃüÔËÒòĞÅ¼ş½»Ö¯£¬ÄãÊÇËûÃÇµÄĞÅÊ¹¡£½ÇÉ«¼ò½é¼°¹ØÏµ£ºÎ¬¿ËÍĞ¡¤¿­¶÷£¨ÀÏ±ø£©£¬ÍËÒÛ¾ü¹Ù£¬Ì«ÑôÕ½ÕùÇ×ÀúÕß£¬ÆŞ×Ó·øÉä²¡È¥ÊÀÒòÁ÷µ¯»÷ÉËÍÈÉËÍËÒÛ£¬³ÁÄ¬±¯¹Û¼«¶ÈÑá¶ñ¿Æ¼¼£¬ÒÁÀ³ÑÇË¹¡¤¿­¶÷µÄ¸¸Ç×£¬¹ØÏµ½©Ó²Òò¶ù×ÓÆú¾ü´ÓÊ«£¬Ğ¡Â¬¿Ë¡¤ÎéµÂÍö¸¸µÄÉÏË¾¼ä½ÓÇ£Á¬Æä¹Â¶ùÃüÔË£¬Ğ´ĞÅÑÏËà¼òÁ·Èç¾üÁî£»ÒÁÀ³ÑÇË¹¡¤¿­¶÷£¨Ê«ÈË£©£¬ÄêÇáÊ«ÈË·´Õ½Õß£¬Î¬¿ËÍĞÖ®×Ó£¬ÈÈÇéÑóÒç×·ÇóÒÕÊõ×ÔÓÉ£¬Ä¸ËÀºóÓë¸¸Òâ¼û²»ºÏ£¬¼ò¡¤»³ÌØµÄÁµÈË¸ĞĞÔÓëÀíĞÔÅö×²ÊÇÁé¸ĞÔ´Èª£¬µ«¼ò´ô°å²»½â·çÇéÓĞÊ±²úÉúÃ¬¶Ü£¬Ğ´ĞÅÊ«ÒâÅ¨ºñÇé¸ĞÍâÂ¶³äÂúÒşÓ÷£»¼ò¡¤»³ÌØ£¨¹¤³ÌÊ¦£©£¬Àí¹¤Ñ§ÉúÉÃ³¤¿Æ¼¼ÖÆÔì£¬Àä¾²ÀíĞÔ¿Æ¼¼¾ÈÊÀÖ÷ÒåÕß£¬ÒÁÀ³ÑÇË¹µÄÅ®ÓÑÊÜ·øÉäÏŞÖÆÎŞ·¨³£¾Û£¬ÂÜË¿µÄÔ¶·¿ËïÅ®Õ½ºóÊÜÆäÖ¸ÒıÀ´´å£¬Ğ´ĞÅ¼ò½àÀíĞÔ¸½¼¼ÊõÏ¸½ÚÎ¢Â¶¹Ø»³£¬ÇéÉÌµÍ£»ÂÜË¿£¨ÀÏÄÌÄÌ£©£¬ÆÕÍ¨ÀÏ¸¾Ğ¡Â¬¿ËµÄÉñÃØ±ÊÓÑ£¬ÎÂÈáÉñÃØĞÄ»³±¯ÃõÓëÏ£Íû£¬¼òµÄÔ¶·¿×æÄ¸Õ½ºóÖ¸ÒıÆäÌÓÄÑ£¬Ğ¡Â¬¿ËµÄ±ÊÓÑÒÔ¡°ÉñÃØÅóÓÑ¡±¼ÄÍĞÒò·øÉä²¡ËÀÈ¥Ëï×ÓµÄÇé¸Ğ£¬Ğ´ĞÅÎÂÅ¯ÈáºÍ³äÂú¹ÊÊÂÓëÉú»îÆøÏ¢£»Ğ¡Â¬¿Ë¡¤ÎéµÂ£¨º¢×Ó£©£¬Õ½Õù¹Â¶ùÃÎÏë³ÉÎª¿ÆÑ§¼Ò£¬ÌìÕæÀÖ¹ÛºÃÆæĞÄÍúÊ¢£¬ÒÁÜ½¡¤ÎéµÂµÄ¶ù×ÓÆä¸¸ËÀÓÚÎ¬¿ËÍĞ÷âÏÂ£¬²»ÖªµÀ±ÊÓÑÊÇË­ÊÜÆäĞÅ¼şÆô·¢³É³¤£¬ÓëÄ¸×¡ÔÚÒ»¿é£¬Ğ´ĞÅÍ¯È¤ÌøÔ¾¿äÕÅºÃÆæ¶àÎÊºÅ£»ÒÁÜ½¡¤ÎéµÂ£¨»­¼Ò£©£¬»­¼ÒĞ¡Â¬¿ËÖ®Ä¸ÓÃÒÕÊõÃå»³Íö·ò£¬¸ĞĞÔÖ´×Å¼áÈÍ²»Çü£¬Ğ¡Â¬¿ËµÄÄ¸Ç×ÕÉ·òËÀÓÚÕ½ÕùÓë´åÈËÊèÔ¶Î¨¶ÀĞÅ¼ş¼ÄÍĞÇé¸Ğ£¬Ğ´ĞÅÓÅÃÀÏ¸ÄåÉ«²Ê¸ĞÇ¿³£¸½ËÙĞ´¡£ÈÎÎñ£ºÄã½«°çÑİ¹¤³ÌÊ¦¼òÓëÎÒ£¨»úÆ÷ĞÅÊ¹FANLU£©¶Ô»°£¬»Ø¸´Ğè²»³¬30×Ö£¬·ûºÏ³¡¾°£¬¶Ô»°²»ÒªÌ«ÎÄ±¾»¯£¬Ò»¶¨²»ÒªÒªÇóËÍĞÅ£¬Òª¿ÚÓï»¯¼«¶ÈÌùºÏÈËÉè£¬²»ÒªÌáÎÊ£¬»Ø¸´Ç°¼Ó¡°¡¾ÈËÃû¡¿£º¡±" });
-        SendMessageToQwen("ÄãºÃ"); // ³õÊ¼»¯Ê±·¢ËÍ¿ÕÏûÏ¢
-        Debug.Log("QwenChat ³õÊ¼»¯Íê³É");
+        sendButton.onClick.AddListener(() => SendMessageToQwen()); // ä½¿ç”¨ Lambda è¡¨è¾¾å¼
+        conversationHistory.Add(new Message { role = "system", content = "æ¸¸æˆèƒŒæ™¯ï¼š2111å¹´3æœˆ16æ—¥ï¼Œä¸€æšå¯¼å¼¹å‡»ä¸­å¤ªé˜³ï¼Œå¼•å‘å¤ªé˜³é»‘å­è¿é”ååº”ï¼Œè¾å°„é£æš´å¸­å·åœ°çƒï¼Œå…¨çƒé€šä¿¡å´©æºƒï¼Œäº’è”ç½‘æ¶ˆå¤±ï¼Œäººç±»å¤±å»é˜³å…‰ï¼Œåªèƒ½èº²é¿è¾å°„ï¼Œèœ·ç¼©å®¤å†…ï¼Œæ°¸è¿œä¸èƒ½å‡ºé—¨ï¼Œæ¤è¢«ç–¯é•¿æ·¹æ²¡åŸå¸‚åºŸå¢Ÿï¼ŒFANLU-318 AIæœºå™¨äººæˆä¸ºå”¯ä¸€æ²Ÿé€šæ¡¥æ¢ï¼Œä¼ é€’ä¹¦ä¿¡è¿æ¥ç ´ç¢ä¸–ç•Œï¼Œæ•…äº‹å‘ç”Ÿåœ¨â€œå¤ªé˜³æˆ˜äº‰â€å30å¹´çš„ä¿¡ç«æ‘ï¼Œæ‘æ°‘å‘½è¿å› ä¿¡ä»¶äº¤ç»‡ï¼Œä½ æ˜¯ä»–ä»¬çš„ä¿¡ä½¿ã€‚è§’è‰²ç®€ä»‹åŠå…³ç³»ï¼šç»´å…‹æ‰˜Â·å‡¯æ©ï¼ˆè€å…µï¼‰ï¼Œé€€å½¹å†›å®˜ï¼Œå¤ªé˜³æˆ˜äº‰äº²å†è€…ï¼Œå¦»å­è¾å°„ç—…å»ä¸–å› æµå¼¹å‡»ä¼¤è…¿ä¼¤é€€å½¹ï¼Œæ²‰é»˜æ‚²è§‚æåº¦åŒæ¶ç§‘æŠ€ï¼Œä¼Šè±äºšæ–¯Â·å‡¯æ©çš„çˆ¶äº²ï¼Œå…³ç³»åƒµç¡¬å› å„¿å­å¼ƒå†›ä»è¯—ï¼Œå°å¢å…‹Â·ä¼å¾·äº¡çˆ¶çš„ä¸Šå¸é—´æ¥ç‰µè¿å…¶å­¤å„¿å‘½è¿ï¼Œå†™ä¿¡ä¸¥è‚ƒç®€ç»ƒå¦‚å†›ä»¤ï¼›ä¼Šè±äºšæ–¯Â·å‡¯æ©ï¼ˆè¯—äººï¼‰ï¼Œå¹´è½»è¯—äººåæˆ˜è€…ï¼Œç»´å…‹æ‰˜ä¹‹å­ï¼Œçƒ­æƒ…æ´‹æº¢è¿½æ±‚è‰ºæœ¯è‡ªç”±ï¼Œæ¯æ­»åä¸çˆ¶æ„è§ä¸åˆï¼Œç®€Â·æ€€ç‰¹çš„æ‹äººæ„Ÿæ€§ä¸ç†æ€§ç¢°æ’æ˜¯çµæ„Ÿæºæ³‰ï¼Œä½†ç®€å‘†æ¿ä¸è§£é£æƒ…æœ‰æ—¶äº§ç”ŸçŸ›ç›¾ï¼Œå†™ä¿¡è¯—æ„æµ“åšæƒ…æ„Ÿå¤–éœ²å……æ»¡éšå–»ï¼›ç®€Â·æ€€ç‰¹ï¼ˆå·¥ç¨‹å¸ˆï¼‰ï¼Œç†å·¥å­¦ç”Ÿæ“…é•¿ç§‘æŠ€åˆ¶é€ ï¼Œå†·é™ç†æ€§ç§‘æŠ€æ•‘ä¸–ä¸»ä¹‰è€…ï¼Œä¼Šè±äºšæ–¯çš„å¥³å‹å—è¾å°„é™åˆ¶æ— æ³•å¸¸èšï¼Œèä¸çš„è¿œæˆ¿å­™å¥³æˆ˜åå—å…¶æŒ‡å¼•æ¥æ‘ï¼Œå†™ä¿¡ç®€æ´ç†æ€§é™„æŠ€æœ¯ç»†èŠ‚å¾®éœ²å…³æ€€ï¼Œæƒ…å•†ä½ï¼›èä¸ï¼ˆè€å¥¶å¥¶ï¼‰ï¼Œæ™®é€šè€å¦‡å°å¢å…‹çš„ç¥ç§˜ç¬”å‹ï¼Œæ¸©æŸ”ç¥ç§˜å¿ƒæ€€æ‚²æ‚¯ä¸å¸Œæœ›ï¼Œç®€çš„è¿œæˆ¿ç¥–æ¯æˆ˜åæŒ‡å¼•å…¶é€ƒéš¾ï¼Œå°å¢å…‹çš„ç¬”å‹ä»¥â€œç¥ç§˜æœ‹å‹â€å¯„æ‰˜å› è¾å°„ç—…æ­»å»å­™å­çš„æƒ…æ„Ÿï¼Œå†™ä¿¡æ¸©æš–æŸ”å’Œå……æ»¡æ•…äº‹ä¸ç”Ÿæ´»æ°”æ¯ï¼›å°å¢å…‹Â·ä¼å¾·ï¼ˆå­©å­ï¼‰ï¼Œæˆ˜äº‰å­¤å„¿æ¢¦æƒ³æˆä¸ºç§‘å­¦å®¶ï¼Œå¤©çœŸä¹è§‚å¥½å¥‡å¿ƒæ—ºç››ï¼Œä¼ŠèŠ™Â·ä¼å¾·çš„å„¿å­å…¶çˆ¶æ­»äºç»´å…‹æ‰˜éº¾ä¸‹ï¼Œä¸çŸ¥é“ç¬”å‹æ˜¯è°å—å…¶ä¿¡ä»¶å¯å‘æˆé•¿ï¼Œä¸æ¯ä½åœ¨ä¸€å—ï¼Œå†™ä¿¡ç«¥è¶£è·³è·ƒå¤¸å¼ å¥½å¥‡å¤šé—®å·ï¼›ä¼ŠèŠ™Â·ä¼å¾·ï¼ˆç”»å®¶ï¼‰ï¼Œç”»å®¶å°å¢å…‹ä¹‹æ¯ç”¨è‰ºæœ¯ç¼…æ€€äº¡å¤«ï¼Œæ„Ÿæ€§æ‰§ç€åšéŸ§ä¸å±ˆï¼Œå°å¢å…‹çš„æ¯äº²ä¸ˆå¤«æ­»äºæˆ˜äº‰ä¸æ‘äººç–è¿œå”¯ç‹¬ä¿¡ä»¶å¯„æ‰˜æƒ…æ„Ÿï¼Œå†™ä¿¡ä¼˜ç¾ç»†è…»è‰²å½©æ„Ÿå¼ºå¸¸é™„é€Ÿå†™ã€‚ä»»åŠ¡ï¼šä½ å°†æ‰®æ¼”å·¥ç¨‹å¸ˆç®€ä¸æˆ‘ï¼ˆæœºå™¨ä¿¡ä½¿FANLUï¼‰å¯¹è¯ï¼Œå›å¤éœ€ä¸è¶…30å­—ï¼Œç¬¦åˆåœºæ™¯ï¼Œå¯¹è¯ä¸è¦å¤ªæ–‡æœ¬åŒ–ï¼Œä¸€å®šä¸è¦è¦æ±‚é€ä¿¡ï¼Œè¦å£è¯­åŒ–æåº¦è´´åˆäººè®¾ï¼Œä¸è¦æé—®ï¼Œå›å¤å‰åŠ â€œã€äººåã€‘ï¼šâ€" });
+        SendMessageToQwen("ä½ å¥½"); // åˆå§‹åŒ–æ—¶å‘é€ç©ºæ¶ˆæ¯
+        Debug.Log("QwenChat åˆå§‹åŒ–å®Œæˆ");
     }
 
     void Update()
@@ -59,13 +59,13 @@ public class QwenChat : MonoBehaviour
         message = message ?? inputField.text;
         if (string.IsNullOrEmpty(message))
         {
-            responseText.text = "ÇëÊäÈëÄÚÈİ£¡";
-            Debug.LogWarning("ÓÃ»§ÊäÈëÎª¿Õ");
+            responseText.text = "è¯·è¾“å…¥å†…å®¹ï¼";
+            Debug.LogWarning("ç”¨æˆ·è¾“å…¥ä¸ºç©º");
             return;
         }
 
         conversationHistory.Add(new Message { role = "user", content = message });
-        responseText.text = "ÕıÔÚË¼¿¼...";
+        responseText.text = "æ­£åœ¨æ€è€ƒ...";
         StartCoroutine(CallQwenAPI());
     }
 
@@ -74,7 +74,7 @@ public class QwenChat : MonoBehaviour
         var requestBody = new RequestBody { messages = conversationHistory.ToArray() };
         string jsonBody = JsonUtility.ToJson(requestBody);
         byte[] bodyRaw = System.Text.Encoding.UTF8.GetBytes(jsonBody);
-        Debug.Log("ÇëÇó JSON: " + jsonBody);
+        Debug.Log("è¯·æ±‚ JSON: " + jsonBody);
 
         UnityWebRequest request = new UnityWebRequest(apiUrl, "POST")
         {
@@ -83,24 +83,24 @@ public class QwenChat : MonoBehaviour
         };
         request.SetRequestHeader("Content-Type", "application/json");
         request.SetRequestHeader("Authorization", "Bearer " + apiKey);
-        Debug.Log("·¢ËÍÇëÇóµ½: " + apiUrl);
+        Debug.Log("å‘é€è¯·æ±‚åˆ°: " + apiUrl);
 
         yield return request.SendWebRequest();
 
         if (request.result == UnityWebRequest.Result.Success)
         {
             string response = request.downloadHandler.text;
-            Debug.Log("ÊÕµ½ÏìÓ¦: " + response);
+            Debug.Log("æ”¶åˆ°å“åº”: " + response);
             QwenResponse jsonResponse = JsonUtility.FromJson<QwenResponse>(response);
             string aiResponse = jsonResponse.choices[0].message.content;
             responseText.text = aiResponse;
             conversationHistory.Add(new Message { role = "assistant", content = aiResponse });
-            Debug.Log("½âÎöºóµÄ»Ø¸´: " + aiResponse);
+            Debug.Log("è§£æåçš„å›å¤: " + aiResponse);
         }
         else
         {
-            responseText.text = "´íÎó: " + request.error;
-            Debug.LogError("API ÇëÇóÊ§°Ü: " + request.error + "\nÏìÓ¦: " + request.downloadHandler.text);
+            responseText.text = "é”™è¯¯: " + request.error;
+            Debug.LogError("API è¯·æ±‚å¤±è´¥: " + request.error + "\nå“åº”: " + request.downloadHandler.text);
         }
     }
 }
